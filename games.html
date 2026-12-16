@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Class Games</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f6f4ef;--fg:#1d1d1f;--card:#fff;--muted:#66666e;--line:#d9d6cf;--chip:#e9e6df;--dark:#222;--ac:#5b4bd6}
+@media (prefers-color-scheme:dark){:root{--bg:#141416;--fg:#f2f2f3;--card:#1f1f23;--muted:#a3a3ab;--line:#35353b;--chip:#2a2a30;--dark:#000}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:12px 16px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip,.btn{border:0;border-radius:999px;padding:9px 16px;font-weight:600;font-size:.95rem;font-family:inherit;background:var(--chip);color:var(--fg);cursor:pointer}
+.chip.on,.btn.pri{background:var(--dark);color:#fff}
+.btn{font-size:1.1rem;padding:12px 24px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 14px;text-align:center;min-height:380px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.sub{color:var(--muted);font-size:clamp(1rem,2.2vw,1.4rem)}
+.big{font-size:clamp(2.4rem,9vw,6.5rem);font-weight:800;line-height:1.1}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.pic{position:relative;width:min(60vmin,420px);aspect-ratio:1;background:var(--chip);border-radius:16px;overflow:hidden}
+.emo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:min(42vmin,294px)}
+.tg4{position:absolute;inset:0;display:grid;grid-template:repeat(4,1fr)/repeat(4,1fr)}
+.tile{border:1px solid rgba(255,255,255,.45);background:var(--ac);color:#fff;font-weight:800;font-size:1.4rem;cursor:pointer;transition:opacity .5s}
+.tile.gone{opacity:0;pointer-events:none}
+.clues{font-size:clamp(1.1rem,2.6vw,1.8rem);font-weight:600;min-height:2em}
+.called{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:900px}
+.called span,.bank span{background:var(--chip);border-radius:8px;padding:4px 10px;font-size:1rem}
+.bank{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:900px}
+.bank span{font-size:clamp(1rem,2.2vw,1.5rem)}
+.qq{font-size:clamp(1.6rem,5vw,3.4rem);font-weight:800;line-height:1.2}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:900px}
+.opt{background:var(--chip);border-radius:14px;padding:16px;font-size:clamp(1.2rem,3.4vw,2.2rem);font-weight:700;text-align:left}
+.opt.ok{background:#2E9E5B;color:#fff}.opt.no{opacity:.35}
+.opt b{margin-right:10px;opacity:.7}
+.teams{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:10px}
+.t{display:flex;align-items:center;gap:6px;background:var(--chip);border-radius:12px;padding:6px 8px}
+.t input{flex:1;min-width:0;border:0;background:transparent;color:var(--fg);font-weight:600;font-size:1rem;font-family:inherit;padding:4px}
+.t .sc{font-weight:800;font-size:1.5rem;min-width:2.2ch;text-align:center}
+.t button{border:0;border-radius:8px;width:34px;height:34px;font-size:1.2rem;font-weight:800;cursor:pointer;background:var(--card);color:var(--fg)}
+.hidden{display:none}
+</style></head><body><div class="wrap">
+<a href="index.html" style="display:inline-block;margin:6px 0;color:#7a62d0;font-weight:600;text-decoration:none">← Home</a><div class="bar" id="tabs"></div>
+<div class="bar" id="sub"></div>
+<div class="stage" id="stage"></div>
+<div class="bar" style="margin-top:12px"><button class="chip" id="oT">Team scores</button></div>
+<div class="teams hidden" id="teams"><button class="chip" id="tAdd">+ Team</button> <button class="chip" id="tDel">− Team</button> <button class="chip" id="tReset">Reset scores</button><div class="tg" id="tg"></div></div>
+</div>
+<script>
+const D={"m": [["🦘", "kangaroo", ["I live in Australia.", "I hop on my back legs.", "Mums carry babies in a pouch.", "I have a very strong tail."]], ["🐨", "koala", ["I’m from Australia.", "I sleep up to 20 hours a day.", "I eat eucalyptus leaves.", "I’m not a bear."]], ["🐘", "elephant", ["I’m the largest land animal.", "I have big ears.", "I have a long trunk.", "I have tusks."]], ["🚀", "rocket", ["I go very fast.", "I use lots of fuel.", "I blast off after a countdown.", "I travel into space."]], ["🌋", "volcano", ["I can be very hot.", "I might be sleeping (dormant).", "I have a crater at the top.", "I can erupt with lava."]], ["🎄", "Christmas tree", ["You see me in December.", "I’m covered in lights.", "I can be real or plastic.", "Presents sit under me."]], ["🐙", "octopus", ["I live in the sea.", "I have no bones.", "I can squirt ink.", "I have eight arms."]], ["🚲", "bicycle", ["I have two wheels.", "You pedal me.", "I have a chain.", "You wear a helmet to ride me."]], ["🌈", "rainbow", ["I need sun and rain.", "I appear in the sky.", "I’m shaped like an arch.", "I have seven colours."]], ["🏰", "castle", ["I’m very old.", "I have tall towers.", "Knights lived in me.", "I might have a moat."]], ["🎸", "guitar", ["I make music.", "I have a long neck.", "You strum me.", "I usually have six strings."]], ["⚽", "soccer ball", ["I’m round.", "I get kicked.", "I’m often black and white.", "I’m used to score goals."]], ["🍕", "pizza", ["I’m round.", "I’m popular at parties.", "I come from Italy.", "I have cheese and toppings."]], ["🚒", "fire truck", ["I’m red.", "I have a loud siren.", "I carry a long ladder.", "I help put out fires."]], ["🦖", "T. rex", ["I lived long ago.", "I’m a dinosaur.", "I ate meat.", "I have tiny arms."]], ["🐢", "turtle", ["I live in the sea or on land.", "I’m slow.", "I lay eggs on the beach.", "I carry my home on my back."]], ["🌻", "sunflower", ["I’m a plant.", "I’m tall.", "I’m yellow.", "I follow the sun."]], ["🎂", "birthday cake", ["I’m a sweet treat.", "I’m served at parties.", "I have candles.", "You blow them out and make a wish."]]], "b": {"Christmas": ["Santa", "reindeer", "snowman", "tinsel", "stocking", "present", "bauble", "Christmas tree", "candy cane", "sleigh", "elf", "angel", "star", "wreath", "gingerbread", "mistletoe", "carols", "snowflake", "Rudolph", "fireplace", "chimney", "cracker", "pudding", "holly", "lights", "bells", "ribbon", "Mrs Claus", "North Pole", "nativity"], "Animals": ["lion", "elephant", "giraffe", "kangaroo", "koala", "penguin", "dolphin", "shark", "crocodile", "monkey", "zebra", "tiger", "panda", "owl", "eagle", "snake", "frog", "butterfly", "bee", "spider", "rabbit", "horse", "cow", "pig", "sheep", "duck", "turtle", "octopus", "whale", "platypus"], "Australia": ["Uluru", "Opera House", "kangaroo", "koala", "emu", "Vegemite", "boomerang", "didgeridoo", "Sydney", "Melbourne", "Great Barrier Reef", "Anzac biscuit", "lamington", "kookaburra", "wombat", "Tasmanian devil", "barbecue", "thongs", "cricket", "surf", "bush", "outback", "Harbour Bridge", "platypus", "echidna", "dingo", "Australia Day", "wattle", "Tim Tam", "pavlova"], "School": ["pencil", "ruler", "rubber", "book", "bag", "desk", "whiteboard", "teacher", "library", "recess", "lunch box", "uniform", "bell", "scissors", "glue", "playground", "homework", "spelling", "maths", "reading", "art", "music", "sport", "assembly", "canteen", "chalk", "calculator", "globe", "pencil case", "sharpener"], "Space": ["sun", "moon", "Earth", "Mars", "Jupiter", "Saturn", "comet", "star", "rocket", "astronaut", "galaxy", "planet", "meteor", "telescope", "satellite", "orbit", "alien", "UFO", "space station", "black hole", "Venus", "Mercury", "Neptune", "Uranus", "eclipse", "crater", "asteroid", "constellation", "moon rover", "space suit"], "Sports": ["soccer", "cricket", "tennis", "netball", "basketball", "rugby", "swimming", "athletics", "gymnastics", "golf", "hockey", "surfing", "cycling", "boxing", "baseball", "volleyball", "badminton", "skiing", "archery", "rowing", "running", "diving", "skateboarding", "karate", "football", "trophy", "medal", "referee", "whistle", "stadium"]}, "q": {"Maths": [["7 × 8 = ?", ["54", "56", "58", "64"], 1], ["What is half of 90?", ["35", "40", "45", "50"], 2], ["How many sides does a hexagon have?", ["5", "6", "7", "8"], 1], ["1000 - 250 = ?", ["650", "700", "750", "850"], 2], ["What comes next: 5, 10, 15, 20, ?", ["22", "25", "30", "35"], 1], ["How many minutes are in 2 hours?", ["60", "90", "120", "200"], 2], ["9 × 9 = ?", ["72", "81", "90", "99"], 1], ["Which fraction is the same as one half?", ["2/4", "1/3", "3/5", "2/3"], 0]], "Science": [["Which planet do we live on?", ["Mars", "Earth", "Venus", "Jupiter"], 1], ["Which gas do plants take in?", ["Oxygen", "Nitrogen", "Carbon dioxide", "Helium"], 2], ["What do we call frozen water?", ["Steam", "Ice", "Vapour", "Dew"], 1], ["How many legs does an insect have?", ["4", "6", "8", "10"], 1], ["Which is the biggest planet?", ["Saturn", "Earth", "Jupiter", "Neptune"], 2], ["What is the closest star to Earth?", ["The Moon", "The Sun", "Mars", "Venus"], 1], ["What do bees make?", ["Milk", "Honey", "Butter", "Jam"], 1], ["Which sense do we use our ears for?", ["Sight", "Smell", "Hearing", "Taste"], 2]], "Australia": [["What is the capital of Australia?", ["Sydney", "Melbourne", "Canberra", "Perth"], 2], ["Which animal is on the coat of arms with the emu?", ["Koala", "Kangaroo", "Wombat", "Platypus"], 1], ["What is Uluru?", ["A giant rock", "A lake", "A mountain range", "A forest"], 0], ["Which ocean is on the east coast of Australia?", ["Atlantic", "Indian", "Pacific", "Arctic"], 2], ["How many states does Australia have?", ["4", "5", "6", "8"], 2], ["What is the big reef off Queensland called?", ["Great Barrier Reef", "Coral Bay", "Blue Wall", "Sea Ridge"], 0], ["What colour are the stars on the Australian flag?", ["White", "Yellow", "Red", "Blue"], 0], ["Which animal lays eggs but is a mammal?", ["Wombat", "Platypus", "Quokka", "Koala"], 1]], "Animals": [["What is a baby kangaroo called?", ["Cub", "Joey", "Pup", "Calf"], 1], ["Which is the fastest land animal?", ["Lion", "Horse", "Cheetah", "Kangaroo"], 2], ["How many hearts does an octopus have?", ["1", "2", "3", "8"], 2], ["Which of these birds cannot fly?", ["Owl", "Emu", "Parrot", "Eagle"], 1], ["What is a group of lions called?", ["A pack", "A pride", "A herd", "A flock"], 1], ["Which animal is the tallest?", ["Elephant", "Giraffe", "Camel", "Ostrich"], 1], ["What do pandas mainly eat?", ["Fish", "Bamboo", "Berries", "Insects"], 1], ["What is a baby frog called?", ["Kitten", "Tadpole", "Lamb", "Fawn"], 1]], "General": [["Which reindeer has a red nose?", ["Dasher", "Rudolph", "Blitzen", "Comet"], 1], ["What do we hang on a Christmas tree?", ["Baubles", "Tyres", "Mugs", "Shoes"], 0], ["In which month is Christmas Day?", ["November", "December", "January", "October"], 1], ["What is a snowman’s nose often made of?", ["Carrot", "Banana", "Pea", "Lemon"], 0], ["How many days are in a week?", ["5", "6", "7", "8"], 2], ["How many colours are in a rainbow?", ["5", "6", "7", "8"], 2], ["Which is the largest ocean?", ["Atlantic", "Indian", "Pacific", "Arctic"], 2], ["Which word pair sounds the same but means different things?", ["Synonyms", "Homophones", "Antonyms", "Acronyms"], 1]]}};
+const $=s=>document.querySelector(s),sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const TABS=[["m","🖼️ Mystery Picture"],["b","🎯 Bingo"],["q","❓ Quick Quiz"]];
+let tab="m";
+const M={o:sh(D.m.map((_,i)=>i)),i:0,rev:new Set(),cl:0,ans:false};
+const B={th:"Christmas",q:[],called:[],cur:"",bank:false};
+const Q={cat:"All",q:[],i:-1,show:false};
+let teams=[1,2,3,4].map(i=>({n:"Team "+i,s:0}));
+function chips(el,arr,get,set){$(el).innerHTML=arr.map(([k,t])=>`<button class="chip ${get()===k?"on":""}" data-k="${k}">${t}</button>`).join("");$(el).querySelectorAll("button").forEach(b=>b.onclick=()=>set(b.dataset.k))}
+function go(){chips("#tabs",TABS,()=>tab,k=>{tab=k;go()});$("#sub").innerHTML="";({m:rM,b:rB,q:rQ})[tab]()}
+function nextM(){M.i=(M.i+1)%M.o.length;M.rev=new Set();M.cl=0;M.ans=false;rM()}
+function rM(){const it=D.m[M.o[M.i]],n=M.rev.size,pts=n<=4?5:n<=8?4:n<=12?3:2;
+ let t="";for(let k=0;k<16;k++)t+=`<button class="tile ${M.rev.has(k)?"gone":""}" data-k="${k}">${k+1}</button>`;
+ $("#stage").innerHTML=`<div class="pic"><div class="emo">${it[0]}</div><div class="tg4">${t}</div></div>
+ <div class="sub">${M.ans?"It’s a "+it[1]+"! 🎉":"Tiles revealed: "+n+"/16 · worth "+pts+" points"}</div>
+ <div class="clues">${it[2].slice(0,M.cl).map(c=>"<div>💡 "+c+"</div>").join("")}</div>
+ <div class="ctl"><button class="btn" id="a">Reveal a tile</button><button class="btn" id="b">Show a clue</button><button class="btn pri" id="c">Show answer</button><button class="btn" id="d">Next picture ›</button></div>
+ <div class="sub" style="font-size:1rem">Teams guess what is hiding. Fewer tiles = more points. Click a tile to reveal it.</div>`;
+ $("#stage").querySelectorAll(".tile").forEach(b=>b.onclick=()=>{M.rev.add(+b.dataset.k);rM()});
+ $("#a").onclick=()=>{const left=[...Array(16).keys()].filter(k=>!M.rev.has(k));if(left.length){M.rev.add(left[Math.floor(Math.random()*left.length)]);rM()}};
+ $("#b").onclick=()=>{if(M.cl<4){M.cl++;rM()}};
+ $("#c").onclick=()=>{M.ans=true;M.rev=new Set([...Array(16).keys()]);rM()};
+ $("#d").onclick=nextM}
+function newB(){B.q=sh([...D.b[B.th]]);B.called=[];B.cur="";rB()}
+function rB(){if(!B.q.length&&!B.called.length)B.q=sh([...D.b[B.th]]);
+ chips("#sub",Object.keys(D.b).map(k=>[k,k]),()=>B.th,k=>{B.th=k;B.q=[];B.called=[];B.cur="";B.bank=false;rB()});
+ $("#stage").innerHTML=`<div class="big">${B.cur||"Ready?"}</div><div class="sub">${B.called.length} of ${D.b[B.th].length} called · first to complete a row, a column or the whole card shouts BINGO!</div>
+ <div class="called">${B.called.slice().reverse().map(w=>"<span>"+w+"</span>").join("")}</div>
+ ${B.bank?'<div class="sub">Word bank</div><div class="bank">'+D.b[B.th].map(w=>"<span>"+w+"</span>").join("")+"</div>":""}
+ <div class="ctl"><button class="btn pri" id="a">Call next word</button><button class="btn" id="b">${B.bank?"Hide":"Show"} word bank</button><button class="btn" id="c">New game</button></div>
+ <div class="sub" style="font-size:1rem">Use a printed card, or draw a 4×4 grid and fill it with words from the word bank.</div>`;
+ $("#a").onclick=()=>{if(B.q.length){B.cur=B.q.pop();B.called.push(B.cur)}else B.cur="All called!";rB()};
+ $("#b").onclick=()=>{B.bank=!B.bank;rB()};$("#c").onclick=newB}
+function pool(){return sh(Object.entries(D.q).filter(([c])=>Q.cat==="All"||c===Q.cat).flatMap(([c,l])=>l.map(x=>[c,...x])))}
+function nextQ(){Q.i++;if(Q.i>=Q.q.length){Q.q=pool();Q.i=0}Q.show=false;rQ()}
+function rQ(){chips("#sub",[["All","All"],...Object.keys(D.q).map(k=>[k,k])],()=>Q.cat,k=>{Q.cat=k;Q.q=pool();Q.i=0;Q.show=false;rQ()});
+ if(!Q.q.length){Q.q=pool();Q.i=0}
+ const [c,q,o,a]=Q.q[Q.i];
+ $("#stage").innerHTML=`<div class="sub">${c} · question ${Q.i+1} of ${Q.q.length}</div><div class="qq">${q}</div>
+ <div class="opts">${o.map((t,k)=>`<div class="opt ${Q.show?(k===a?"ok":"no"):""}"><b>${"ABCD"[k]}</b>${t}</div>`).join("")}</div>
+ <div class="ctl"><button class="btn pri" id="a">${Q.show?"Answer shown":"Reveal answer"}</button><button class="btn" id="b">Next question ›</button></div>`;
+ $("#a").onclick=()=>{Q.show=true;rQ()};$("#b").onclick=nextQ}
+function rT(){$("#tg").innerHTML=teams.map((t,i)=>`<div class="t"><input value="${t.n}" data-i="${i}"><button data-d="-1" data-i="${i}">−</button><span class="sc" id="s${i}">${t.s}</span><button data-d="1" data-i="${i}">+</button></div>`).join("");
+ $("#tg").querySelectorAll("input").forEach(x=>x.oninput=()=>teams[x.dataset.i].n=x.value);
+ $("#tg").querySelectorAll("button").forEach(b=>b.onclick=()=>{const t=teams[b.dataset.i];t.s=Math.max(0,t.s+ +b.dataset.d);$("#s"+b.dataset.i).textContent=t.s})}
+$("#oT").onclick=()=>$("#teams").classList.toggle("hidden");
+$("#tAdd").onclick=()=>{if(teams.length<10){teams.push({n:"Team "+(teams.length+1),s:0});rT()}};
+$("#tDel").onclick=()=>{if(teams.length>2){teams.pop();rT()}};
+$("#tReset").onclick=()=>{teams.forEach(t=>t.s=0);rT()};
+rT();go();
+</script></body></html>

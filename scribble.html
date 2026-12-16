@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Six-Second Scribble: Class Edition</title>
+<meta name="claude:search" content="A whole-class drawing game for a classroom board. Show a category card, run a 60-second timer that moves through 10 items at 6 seconds each, and keep team scores. Like Pictionary or Six Second Scribbles, with classic and pop culture decks.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff4fb;--fg:#3b3358;--card:#fff;--muted:#7a7396;--line:#eadcf7;--E:#9fd3ff;--T:#ffe38f;--A:#ffb3d4;--chip:#efe7fb;--dark:#7a62d0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#ffeaf6,#eaf3ff 50%,#fff7d6);background-attachment:fixed;color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:1200px;margin:0 auto;padding:12px 16px 40px}
+h1{font-size:1.1rem;margin:4px 0 10px;letter-spacing:.04em}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.grp{display:flex;gap:4px;flex-wrap:wrap}
+.chip,.btn{border:0;border-radius:999px;padding:8px 14px;font-weight:600;font-size:.9rem;font-family:inherit;background:var(--chip);color:var(--fg);cursor:pointer}
+.chip.on{background:var(--dark);color:#fff}
+.chip[data-l].on{color:var(--fg)}.chip[data-l=E].on{background:var(--E)}.chip[data-l=T].on{background:var(--T)}.chip[data-l=A].on{background:var(--A)}
+.sp{flex:1}
+.card{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 6px 22px rgba(122,98,208,.18)}
+.hd{color:var(--fg);text-align:center;padding:18px 12px 16px}
+.hd small{display:block;font-weight:700;letter-spacing:.14em;font-size:clamp(.75rem,1.6vw,1rem);opacity:.9}
+.hd h2{margin:6px 0 0;font-size:clamp(1.8rem,6vw,4.2rem);letter-spacing:.03em;text-transform:uppercase}
+.body{padding:20px 16px 24px;text-align:center;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.big{font-size:clamp(3rem,12vw,9rem);font-weight:800;line-height:1.05}
+.item{font-size:clamp(2.4rem,9vw,7.5rem);font-weight:800;line-height:1.05;word-break:break-word}
+.sub{color:var(--muted);font-size:clamp(1rem,2.2vw,1.5rem)}
+.num{font-weight:700;color:var(--muted);font-size:clamp(1rem,2.4vw,1.6rem)}
+.ib{width:min(700px,90%);height:14px;border-radius:99px;background:var(--line);overflow:hidden}
+.ib i{display:block;height:100%;width:0}
+.segs{display:flex;gap:4px;width:min(700px,90%)}
+.segs b{flex:1;height:10px;border-radius:5px;background:var(--chip);overflow:hidden}
+.segs b i{display:block;height:100%;width:0}
+.clock{font-variant-numeric:tabular-nums;font-weight:800;font-size:clamp(1.4rem,3.5vw,2.4rem)}
+ol{list-style:none;margin:0;padding:0;columns:2;column-gap:40px;text-align:left;font-size:clamp(1.2rem,3vw,2.2rem);font-weight:600}
+ol li{padding:3px 0;break-inside:avoid}
+ol li b{display:inline-block;width:2.2ch;color:var(--muted);margin-right:6px;text-align:right}
+ol li.cur{background:var(--c);color:var(--fg);border-radius:8px;padding-left:8px}
+ol li.cur b{color:var(--fg)}
+ol li.past{opacity:.4}
+@media(max-width:600px){ol{columns:1}}
+.ctl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.btn{font-size:1.1rem;padding:12px 26px}
+.btn.pri{background:var(--dark);color:#fff}
+.hint{text-align:center;color:var(--muted);font-size:.85rem;margin-top:8px}
+.teams{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.teams h3{margin:0 0 10px;font-size:1rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.t{display:flex;align-items:center;gap:6px;background:var(--chip);border-radius:12px;padding:6px 8px}
+.t input{flex:1;min-width:0;border:0;background:transparent;color:var(--fg);font-weight:600;font-size:1rem;font-family:inherit;padding:4px}
+.t .sc{font-weight:800;font-size:1.5rem;min-width:2.2ch;text-align:center;font-variant-numeric:tabular-nums}
+.t button{border:0;border-radius:8px;width:34px;height:34px;font-size:1.2rem;font-weight:800;cursor:pointer;background:var(--card);color:var(--fg)}
+.hidden{display:none}
+#help{position:fixed;inset:0;z-index:50;background:rgba(80,60,130,.5);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#help.hidden{display:none}
+.hp{background:var(--card);color:var(--fg);border-radius:20px;max-width:760px;width:100%;max-height:100%;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.hp .top{background:var(--dark);color:#fff;text-align:center;padding:18px 16px 14px}
+.hp .top h2{margin:0;font-size:clamp(1.6rem,5vw,2.6rem);letter-spacing:.04em}
+.hp .top p{margin:6px 0 0;opacity:.85}
+.hp .stripe{display:flex;height:6px}.hp .stripe i{flex:1}
+.hp .in{padding:18px 22px 22px}
+.hp ol.st{columns:1;font-size:clamp(1rem,2.4vw,1.25rem);font-weight:500;counter-reset:s}
+.hp ol.st li{counter-increment:s;padding:8px 0 8px 46px;position:relative;break-inside:auto}
+.hp ol.st li::before{content:counter(s);position:absolute;left:0;top:6px;width:32px;height:32px;border-radius:50%;background:var(--dark);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:1rem}
+.hp ol.st li b{display:inline;width:auto;margin:0;color:inherit}
+.hp .lv{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.hp .lv span{color:var(--fg);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.9rem}
+.hp .note{color:var(--muted);font-size:.95rem;margin:10px 0 0}
+.hp .go{text-align:center;margin-top:16px}
+ol.opts{columns:3;column-gap:28px;width:100%;font-size:clamp(1.1rem,2.6vw,1.9rem)}
+@media(max-width:800px){ol.opts{columns:2}}
+@media(max-width:480px){ol.opts{columns:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a href="index.html" style="display:inline-block;margin:6px 0;color:#7a62d0;font-weight:600;text-decoration:none">← Home</a><h1>✏️ SIX-SECOND SCRIBBLE · CLASS EDITION</h1>
+<div class="bar">
+<div class="grp" id="gDeck"></div>
+<div class="grp" id="gLvl"></div>
+<span class="sp"></span>
+<div class="grp" id="gOpt"></div>
+</div>
+<div class="card"><div class="hd" id="hd"></div><div class="body" id="body"></div></div>
+<div class="ctl" id="ctl"></div>
+<div class="hint">Space = start / pause · N = next card · R = restart · S = scores</div>
+<div class="teams hidden" id="teams">
+<h3>Team scores <button class="chip" id="tAdd">+ Team</button><button class="chip" id="tDel">− Team</button><button class="chip" id="tReset">Reset scores</button></h3>
+<div class="tg" id="tg"></div>
+</div>
+</div>
+<div id="help" role="dialog" aria-modal="true" aria-label="How to play">
+<div class="hp">
+<div class="top"><h2>✏️ HOW TO PLAY</h2><p>10 things · 60 seconds · just 6 seconds each!</p></div>
+<div class="stripe"><i style="background:var(--E)"></i><i style="background:var(--T)"></i><i style="background:var(--A)"></i></div>
+<div class="in">
+<ol class="st">
+<li><b>Get ready.</b> Everyone needs paper and a pencil (or a mini whiteboard). Pair up. One partner is the drawer and faces the board. The other is the guesser and looks away or puts their head down. Swap roles each card.</li>
+<li><b>Pick a card.</b> Choose a deck and a level at the top, or let the game pick at random.</li>
+<li><b>Press Start.</b> After a 3-2-1 countdown, an item appears on the board. Drawers draw it as fast as they can. A beep means a new item. There are 10 items in 60 seconds.</li>
+<li><b>No words!</b> Drawings only. No letters, numbers or talking.</li>
+<li><b>Pens down.</b> Guessers turn around and try to guess each drawing. The words are hidden now, but the category stays on the board to help.</li>
+<li><b>Score it.</b> 1 point to the drawer and 1 to the guesser for every correct guess. Add the points to your team in Scores.</li>
+<li><b>Win it.</b> Play 3 rounds. The team with the most points wins!</li>
+</ol>
+<p class="note"><b>Other way to play:</b> press “Choose &amp; draw” at the top. The board shows up to 30 options (you can change how many). Each drawer secretly picks ONE to draw before time runs out, then their partner guesses what it is. The options hide when time is up, but the category stays on the board. Same scoring.</p><div class="lv"><span style="background:var(--E)">Easy</span><span style="background:var(--T)">Tricky</span><span style="background:var(--A)">Almost impossible</span></div>
+<p class="note">Tip: start with Easy cards to warm up. Open this guide any time with the How to play button.</p>
+<div class="go"><button class="btn pri" id="helpGo">Let’s play!</button></div>
+</div></div></div>
+<script>
+const DATA={"classic":[["E","Fruit","apple|banana|grapes|strawberry|watermelon|pineapple|orange|lemon|cherry|pear"],["E","Farm Animals","cow|pig|chicken|sheep|horse|duck|goat|rooster|turkey|donkey"],["E","Body Parts","nose|ear|hand|foot|knee|eye|tooth|tongue|elbow|finger"],["E","At the Beach","sandcastle|surfboard|crab|umbrella|seagull|wave|bucket|sunscreen|starfish|towel"],["E","In the Kitchen","spoon|kettle|fridge|toaster|frying pan|knife|oven|sink|blender|plate"],["E","Weather","rain|snow|rainbow|lightning|wind|sun|cloud|tornado|fog|hail"],["E","Vehicles","bus|bicycle|helicopter|train|tractor|boat|motorbike|rocket|ambulance|scooter"],["E","Clothing","hat|socks|scarf|jumper|shoes|jeans|gloves|dress|belt|raincoat"],["E","Sports","soccer|tennis|swimming|golf|basketball|boxing|skiing|cricket|surfing|archery"],["E","In a Bedroom","bed|pillow|lamp|wardrobe|alarm clock|curtains|teddy bear|mirror|slippers|blanket"],["E","Zoo Animals","lion|giraffe|elephant|monkey|zebra|penguin|crocodile|kangaroo|hippo|snake"],["E","Christmas","Santa|reindeer|stocking|snowman|present|Christmas tree|candy cane|star|wreath|angel"],["T","Musical Instruments","trumpet|harp|drums|violin|accordion|saxophone|triangle|bagpipes|cello|tambourine"],["T","Jobs","dentist|firefighter|pilot|plumber|astronaut|chef|judge|farmer|mechanic|magician"],["T","Out in Space","comet|black hole|satellite|Saturn|astronaut|space station|meteor|galaxy|moon rover|telescope"],["T","Fairytale Things","glass slipper|magic wand|dragon|castle|witch|beanstalk|gingerbread man|crown|big bad wolf|fairy"],["T","At the Funfair","Ferris wheel|rollercoaster|fairy floss|carousel|bumper cars|ghost train|popcorn|balloon animal|haunted house|clown"],["T","Sea Creatures","octopus|jellyfish|seahorse|shark|whale|turtle|lobster|stingray|eel|dolphin"],["T","Things That Fly","kite|aeroplane|bat|hot air balloon|drone|owl|parachute|frisbee|butterfly|paper plane"],["T","Famous Landmarks","Eiffel Tower|Sydney Opera House|Pyramids|Big Ben|Statue of Liberty|Great Wall of China|Leaning Tower of Pisa|Taj Mahal|Colosseum|Stonehenge"],["T","Sweet Treats","ice cream|cupcake|doughnut|lollipop|birthday cake|pancakes|apple pie|chocolate bar|jelly|gingerbread"],["T","In a Toolbox","hammer|saw|screwdriver|spanner|tape measure|drill|pliers|nail|ladder|paintbrush"],["T","Camping","tent|campfire|sleeping bag|torch|marshmallow|compass|backpack|canoe|mosquito|map"],["T","Dinosaurs & Prehistoric","T. rex|triceratops|stegosaurus|pterodactyl|fossil|volcano|mammoth|cave|dinosaur egg|caveman"],["A","Feelings","embarrassed|jealous|nervous|proud|bored|surprised|exhausted|confused|grumpy|excited"],["A","Birds","pelican|flamingo|peacock|parrot|owl|toucan|ostrich|eagle|kookaburra|penguin"],["A","Sayings","raining cats and dogs|piece of cake|break the ice|spill the beans|under the weather|butterflies in your tummy|bite the bullet|cold feet|elephant in the room|once in a blue moon"],["A","Actions","sneeze|juggle|whisper|tiptoe|hiccup|yawn|shiver|tickle|wink|stumble"],["A","Nursery Rhymes","Humpty Dumpty|Jack and Jill|Little Bo Peep|Twinkle Twinkle|Incy Wincy Spider|Hickory Dickory Dock|Baa Baa Black Sheep|Little Miss Muffet|Three Blind Mice|Old MacDonald"],["A","Foods Around the World","sushi|paella|tacos|curry|pizza|dumplings|fish and chips|pasta|kebab|pavlova"],["A","Mythical Creatures","unicorn|mermaid|centaur|phoenix|Loch Ness Monster|Pegasus|werewolf|yeti|Minotaur|griffin"],["A","Through History","pharaoh|gladiator|Viking ship|knight|pirate|samurai|Roman soldier|wizard|explorer|castle siege"],["A","Science Words","gravity|magnet|electricity|evaporation|solar system|photosynthesis|microscope|earthquake|eclipse|food chain"],["A","Geography","continent|island|desert|glacier|canyon|peninsula|waterfall|archipelago|delta|tundra"],["A","Celebrations","wedding|birthday|Halloween|New Year’s Eve|graduation|Easter|Diwali|Chinese New Year|Mother’s Day|Australia Day"],["A","Inventions","light bulb|telephone|printing press|wheel|compass|steam engine|zip|television|camera|aeroplane"]],"pop":[["E","Animated Movies","Frozen|Finding Nemo|The Lion King|Toy Story|Cars|Moana|Up|Shrek|Madagascar|Monsters Inc"],["E","Cartoon Characters","SpongeBob|Bluey|Mickey Mouse|Homer Simpson|Scooby-Doo|Peppa Pig|Garfield|Winnie the Pooh|Bugs Bunny|Pikachu"],["E","Superheroes","Spider-Man|Batman|Superman|Wonder Woman|Hulk|Iron Man|Captain America|Thor|Aquaman|Wolverine"],["E","Animated Characters","Elsa|Olaf|Simba|Woody|Buzz Lightyear|Dory|a Minion|Shrek|Baymax|Mike Wazowski"],["E","Video Games","Minecraft|Mario|Pac-Man|Sonic|Fortnite|Tetris|Pokémon|Roblox|Zelda|Angry Birds"],["E","Harry Potter World","Harry Potter|Hogwarts|broomstick|Hedwig|Dobby|Hagrid|golden snitch|sorting hat|Voldemort|magic wand"],["E","Kids’ TV Shows","Bluey|Peppa Pig|Paw Patrol|The Wiggles|Sesame Street|Teletubbies|Thomas the Tank Engine|Dora the Explorer|Octonauts|Hey Duggee"],["E","Famous Animals","Garfield|Snoopy|Kermit the Frog|Pikachu|Bugs Bunny|Dumbo|Scooby-Doo|Rudolph|Mickey Mouse|Winnie the Pooh"],["E","Christmas Movies","Home Alone|Elf|The Grinch|The Polar Express|Rudolph|Frosty the Snowman|Santa Claus|Nightmare Before Christmas|A Christmas Carol|Arthur Christmas"],["E","Toys & Games","Lego|Barbie|Monopoly|Jenga|Hot Wheels|Rubik’s Cube|Furby|yo-yo|Slinky|Nerf gun"],["E","Princesses","Cinderella|Elsa|Moana|Belle|Ariel|Rapunzel|Snow White|Mulan|Jasmine|Sleeping Beauty"],["E","Famous Duos","Batman and Robin|Tom and Jerry|Mario and Luigi|Woody and Buzz|Shrek and Donkey|Timon and Pumbaa|Scooby and Shaggy|Mickey and Minnie|Sonic and Tails|Ren and Stimpy"],["T","Blockbuster Movies","Jaws|Titanic|Jurassic Park|E.T.|King Kong|Ghostbusters|Back to the Future|Gladiator|Avatar|Barbie"],["T","TV Shows","Stranger Things|Squid Game|The Simpsons|Friends|Game of Thrones|Wednesday|The Mandalorian|Bridgerton|Survivor|Home and Away"],["T","Movie Characters","Jack Sparrow|Indiana Jones|Gandalf|Forrest Gump|The Joker|Willy Wonka|Mary Poppins|Mad Max|Rocky|Neo"],["T","Star Wars","Yoda|lightsaber|R2-D2|Chewbacca|Death Star|Grogu|Millennium Falcon|stormtrooper|Jabba the Hutt|Princess Leia"],["T","Music Stars","Taylor Swift|Elvis|Michael Jackson|Beyoncé|Ed Sheeran|Billie Eilish|Kylie Minogue|Elton John|Lady Gaga|The Beatles"],["T","Song Titles","Umbrella|Firework|Fireflies|Roar|Thriller|Baby Shark|Yellow Submarine|Purple Rain|Shake It Off|Happy"],["T","Movie Villains","Voldemort|Darth Vader|Thanos|Cruella de Vil|Scar|Captain Hook|Maleficent|Ursula|Gollum|Gru"],["T","Internet & Social Media","selfie|hashtag|emoji|TikTok dance|meme|YouTube|Wi-Fi|podcast|influencer|group chat"],["T","Famous Logos","Apple|Nike tick|McDonald’s arches|Olympic rings|Twitter bird|Lego|Coca-Cola|Starbucks mermaid|Netflix N|Batman signal"],["T","Disney Sidekicks","Olaf|Timon|Pumbaa|Genie|Sebastian|Flounder|Mushu|Sven|Baloo|Jiminy Cricket"],["T","Pokémon","Charmander|Squirtle|Bulbasaur|Snorlax|Jigglypuff|Eevee|Psyduck|Magikarp|Meowth|Poké Ball"],["T","Sports Stars","Usain Bolt|Messi|Ronaldo|Serena Williams|Tiger Woods|Michael Phelps|LeBron James|Ash Barty|Cathy Freeman|Sam Kerr"],["A","Movie Titles","Inception|Parasite|Oppenheimer|Interstellar|Whiplash|Gravity|Speed|Arrival|Tangled|Coco"],["A","Song Titles","Bad Guy|Blinding Lights|Someone Like You|Shape of You|Uptown Funk|Bohemian Rhapsody|Hey Jude|Despacito|Rolling in the Deep|Sweet Caroline"],["A","Prestige TV","Succession|Black Mirror|The Crown|Ted Lasso|Severance|The Office|Seinfeld|Lost|Dexter|Fargo"],["A","Famous Pairs","Romeo and Juliet|Bonnie and Clyde|Barbie and Ken|Sherlock and Watson|Beauty and the Beast|Thelma and Louise|Lady and the Tramp|Jack and Rose|Bert and Ernie|Wallace and Gromit"],["A","Fads & Trends","fidget spinner|Tamagotchi|planking|ice bucket challenge|selfie stick|Crocs|floss dance|hula hoop|Wordle|Pokémon cards"],["A","Fictional Places","Narnia|Gotham City|Neverland|Bikini Bottom|Mordor|Springfield|Wakanda|Atlantis|Hundred Acre Wood|Emerald City"],["A","Detectives & Spies","Sherlock Holmes|James Bond|Inspector Gadget|Pink Panther|Carmen Sandiego|Nancy Drew|Hercule Poirot|Austin Powers|Jason Bourne|Ethan Hunt"],["A","Dances & Moves","moonwalk|Macarena|floss|the twist|Gangnam Style|ballet|breakdance|tango|disco pose|Nae Nae"],["A","Reality TV","Survivor|Big Brother|MasterChef|The Voice|Love Island|Dancing with the Stars|Married at First Sight|The Bachelor|Australian Idol|Shark Tank"],["A","Musicals","Wicked|Hamilton|Cats|Grease|Mamma Mia|Les Misérables|Phantom of the Opera|Matilda|Chicago|The Sound of Music"],["A","Iconic Props","ruby slippers|Infinity Gauntlet|the One Ring|golden ticket|DeLorean|Batmobile|Thor’s hammer|TARDIS|Wilson the volleyball|Marauder’s Map"],["A","Famous Memes","Doge|Grumpy Cat|Rickroll|Distracted Boyfriend|Keyboard Cat|Nyan Cat|Harlem Shake|Success Kid|Disaster Girl|Bad Luck Brian"]]};
+const FIX={
+'pop:E:Superheroes':{'Wolverine':'The Flash'},
+'pop:E:Video Games':{'Fortnite':'Mario Kart'},
+'pop:E:Christmas Movies':{'Nightmare Before Christmas':'Olaf’s Frozen Adventure'},
+'pop:E:Toys & Games':{'Nerf gun':'Play-Doh'},
+'pop:E:Famous Duos':{'Ren and Stimpy':'Mario and Yoshi'},
+'pop:T:Blockbuster Movies':{'Jaws':'Despicable Me','Titanic':'Kung Fu Panda','Gladiator':'Wonka','Avatar':'The Lego Movie'},
+'pop:T:Movie Characters':{'Gandalf':'Aslan','Forrest Gump':'Peter Pan','The Joker':'Matilda','Mad Max':'Hermione','Rocky':'Dorothy','Neo':'Paddington'},
+'pop:T:Music Stars':{'Michael Jackson':'Katy Perry'},
+'pop:T:Song Titles':{'Thriller':'Let It Go'},
+'pop:T:Internet & Social Media':{'TikTok dance':'viral dance video'},
+'pop:T:Famous Logos':{'Twitter bird':'Google G','Starbucks mermaid':'Adidas stripes'},
+'pop:T:Sports Stars':{'Tiger Woods':'Ellyse Perry'},
+'pop:A:Movie Titles':{'Inception':'Encanto','Parasite':'Ratatouille','Oppenheimer':'Inside Out','Interstellar':'WALL-E','Whiplash':'Zootopia','Gravity':'Big Hero 6','Speed':'Brave','Arrival':'Luca'},
+'pop:A:Song Titles':{'Bad Guy':'Counting Stars','Despacito':'Happy Birthday'},
+'pop:A:Famous Pairs':{'Romeo and Juliet':'Hansel and Gretel','Bonnie and Clyde':'Peter Pan and Wendy','Thelma and Louise':'Jack and Jill','Jack and Rose':'Pooh and Piglet'},
+'pop:A:Detectives & Spies':{'James Bond':'Kim Possible','Austin Powers':'Nate the Great','Jason Bourne':'Cam Jansen','Ethan Hunt':'Danger Mouse'},
+'pop:A:Musicals':{'Hamilton':'Oliver!','Grease':'Annie','Les Misérables':'Frozen the Musical','Phantom of the Opera':'Aladdin','Chicago':'School of Rock'},
+'pop:A:Iconic Props':{'the One Ring':'a magic lamp','Wilson the volleyball':'Cinderella’s coach'},
+'pop:A:Famous Memes':{'Distracted Boyfriend':'Surprised Pikachu','Disaster Girl':'Charlie Bit My Finger'}
+};
+const REPL={
+'pop:T:TV Shows':['T','TV Shows','The Simpsons|Doctor Who|The Mandalorian|Horrible Histories|Ben 10|Gumball|Mako Mermaids|Round the Twist|Behind the News|Play School'],
+'pop:A:Prestige TV':['A','Cartoon Shows','Adventure Time|Teen Titans Go|Phineas and Ferb|Gravity Falls|Steven Universe|The Loud House|Miraculous Ladybug|Wild Kratts|Avatar: The Last Airbender|Regular Show'],
+'pop:A:Reality TV':['A','Game Shows','Lego Masters|Ninja Warrior|MasterChef Junior|Minute to Win It|Deal or No Deal|Wipeout|The Floor|Spelling Bee|Hot Seat|Family Feud']
+};
+for(const k of ['classic','pop'])DATA[k]=DATA[k].map(c=>{const key=k+':'+c[0]+':'+c[1];if(REPL[key])return REPL[key];const m=FIX[key];return m?[c[0],c[1],c[2].split('|').map(x=>m[x]||x).join('|')]:c});
+const EXTRA={
+classic:[
+'mango|kiwi|peach|coconut|blueberry','bull|lamb|rabbit|goose|farm dog','mouth|arm|leg|toe|hair','lifeguard|sunglasses|shell|ice cream|jellyfish','microwave|fork|saucepan|whisk|bin','storm|heatwave|puddle|frost|thunder','truck|submarine|taxi|skateboard|hot air balloon','cap|pyjamas|shorts|boots|backpack','netball|rugby|karate|gymnastics|baseball','bookshelf|desk|night light|rug|toy box','tiger|gorilla|polar bear|flamingo|koala','gingerbread house|elf|Christmas lights|snowflake|sleigh',
+'guitar|piano|flute|ukulele|xylophone','teacher|vet|police officer|baker|doctor','rocket|moon|sun|alien|Mars','magic mirror|fairy godmother|giant|pumpkin carriage|three little pigs','log flume|ring toss|swing ride|waterslide|prize teddy','crab|clownfish|starfish|squid|pufferfish','helicopter|rocket|bee|eagle|jet','Uluru|Harbour Bridge|Machu Picchu|Mount Rushmore|Burj Khalifa','sundae|brownie|muffin|waffle|jelly beans','wrench|tape|screws|sandpaper|spirit level','camp chair|fishing rod|lantern|binoculars|hiking boots','velociraptor|brachiosaurus|ankylosaurus|spinosaurus|diplodocus',
+'scared|shy|sleepy|silly|disappointed','swan|seagull|cockatoo|emu|hummingbird','hit the hay|on cloud nine|let the cat out of the bag|a blessing in disguise|the early bird catches the worm','climb|skip|stretch|sneak|wobble','Row Row Row Your Boat|Mary Had a Little Lamb|Jack Be Nimble|Wheels on the Bus|Five Little Ducks','burger|noodles|croissant|meat pie|nachos','dragon|fairy|troll|Bigfoot|sea serpent','pyramid builder|Roman chariot|king and queen|First Fleet ship|gold miner','planet|rainbow|volcano|skeleton|thermometer','mountain|river|lake|beach|cave','Christmas Day|Anzac Day|Father’s Day|Valentine’s Day|school disco','bicycle|clock|computer|toothbrush|umbrella'],
+pop:[
+'Ice Age|Happy Feet|Sing|Bolt|Cloudy with a Chance of Meatballs','Donald Duck|Goofy|Tweety|Patrick Star|Bart Simpson','Black Panther|Ant-Man|Captain Marvel|Supergirl|Hawkeye','Sulley|Lightning McQueen|Mowgli|Marlin|Stitch','Among Us|Animal Crossing|Subway Surfers|Crossy Road|Kirby','Ron Weasley|Hermione|Quidditch|Dumbledore|Hogwarts Express','Play School|Blinky Bill|Fireman Sam|Bananas in Pyjamas|Postman Pat','Nemo|Donald Duck|Tweety|Sonic the Hedgehog|Babe the pig','The Santa Clause|Mickey’s Christmas Carol|Jingle Jangle|Klaus|The Christmas Chronicles','teddy bear|dolls house|remote control car|puzzle|kite','Tiana|Merida|Pocahontas|Anna|Raya','Elsa and Anna|Lilo and Stitch|Chip and Dale|SpongeBob and Patrick|Phineas and Ferb',
+'Jumanji|Black Panther|Frozen 2|The Minecraft Movie|Wicked','Bluey|Ninja Warrior|Lego Masters|MasterChef Junior|Totally Wild','Alice|Tinker Bell|Pinocchio|Charlie Bucket|Robin Hood','Luke Skywalker|Han Solo|Obi-Wan Kenobi|BB-8|Ewok','Dua Lipa|Bruno Mars|Ariana Grande|Harry Styles|Olivia Rodrigo','Sunflower|Dynamite|Count on Me|Waka Waka|Three Little Birds','Hades|Jafar|Gaston|Dr Doofenshmirtz|Syndrome','password|screenshot|video call|livestream|gaming headset','Disney castle|Amazon smile|YouTube play button|Spotify|Roblox','Abu|Pascal|Meeko|Rafiki|Lumière','Gengar|Lucario|Mewtwo|Pidgey|Ash Ketchum','Ariarne Titmus|Patty Mills|Mary Fowler|Kylian Mbappé|Steph Curry',
+'Soul|Onward|Turning Red|Lightyear|Wish','Levitating|Flowers|As It Was|Cruel Summer|Anti-Hero','Ninjago|We Bare Bears|Looney Tunes|Craig of the Creek|Bluey','peanut butter and jelly|Aladdin and Jasmine|Anna and Kristoff|Lightning McQueen and Mater|WALL-E and EVE','loom bands|Pop It|slime|Beyblade|Squishmallows','Hogwarts|Arendelle|Agrabah|Pride Rock|Monstropolis','Velma|Encyclopedia Brown|Agent P|Detective Pikachu|Spy Kids','robot dance|conga line|the dab|hip hop|line dancing','The Chase|Who Wants to Be a Millionaire|Wheel of Fortune|Jeopardy|Catch!','Mary Poppins|The Lion King|Beauty and the Beast|Hairspray|Peter Pan','magic carpet|Poké Ball|golden ring|Elsa’s ice castle|Peter Pan’s shadow','Baby Yoda sipping tea|dancing banana|Bongo Cat|Hamster Dance|Pop Cat']
+};
+for(const k of ['classic','pop'])DATA[k]=DATA[k].map((c,i)=>c.concat([EXTRA[k][i].split('|')]));
+const EXTRA2={
+classic:[
+'plum|raspberry|apricot|lime|grapefruit|pomegranate|fig|melon|papaya|passionfruit|mandarin|nectarine|avocado|dragon fruit|blackberry','calf|piglet|chick|foal|kid goat|sheepdog|llama|alpaca|cat|bee|scarecrow|tractor|barn|haystack|farmer','head|neck|shoulder|chest|tummy|back|thumb|heel|ankle|wrist|eyebrow|lips|cheek|chin|belly button','flip-flops|sand|surfer|boat|lighthouse|beach ball|snorkel|rock pool|dolphin|kite|hat|spade|swimming costume|flag|cooler box','cup|bowl|tap|stove|rolling pin|colander|chopping board|apron|oven mitt|grater|teapot|mixer|jug|tin opener|dishwasher','umbrella|snowman|icicle|flood|drizzle|cyclone|sunrise|sunset|breeze|ice|rain boots|sunshine|raindrop|snowflake|windy day','car|van|fire truck|police car|ferry|jet ski|canoe|yacht|tram|digger|crane|caravan|limousine|racing car|cruise ship','t-shirt|skirt|jacket|tie|sandals|beanie|swimsuit|singlet|tracksuit|apron|cape|uniform|bow tie|dressing gown|sunhat','running|cycling|hockey|volleyball|badminton|diving|rowing|skating|snowboarding|skateboarding|table tennis|bowling|horse riding|fishing|athletics','bunk bed|window|poster|pyjamas|wall clock|drawers|laundry basket|fan|diary|book|cushion|doona|torch|dream catcher|dollhouse','panda|rhino|camel|meerkat|parrot|tortoise|otter|seal|ostrich|lemur|cheetah|leopard|wombat|bat|orangutan','bauble|tinsel|fireplace|chimney|Christmas cake|mince pie|carol singers|Rudolph|mistletoe|snow globe|nativity|pudding|bells|cracker|Santa hat',
+'trombone|clarinet|recorder|banjo|keyboard|maracas|didgeridoo|harmonica|tuba|bass drum|cymbals|piccolo|oboe|bongos|mandolin','nurse|builder|electrician|artist|singer|footballer|librarian|postie|scientist|hairdresser|lifeguard|clown|bus driver|photographer|zookeeper','Earth|Jupiter|Venus|Neptune|star|planet|asteroid|UFO|spaceship|constellation|shooting star|crater|space suit|Milky Way|rocket launch','prince|princess|frog prince|troll|mermaid|unicorn|ogre|goblin|treasure chest|spell book|knight|wishing well|tower|golden egg|cauldron','hook-a-duck|mirror maze|tickets|face painting|sideshow|merry-go-round|big top|pony ride|lucky dip|trampoline|toffee apple|helter skelter|bouncy castle|cotton candy|dodgem','seal|walrus|sea lion|manta ray|coral|swordfish|sea urchin|oyster|prawn|sea snake|anglerfish|narwhal|orca|barracuda|sea otter','bird|ladybird|dragonfly|hang glider|glider|fairy|superhero|witch on a broomstick|magic carpet|pigeon|seagull|bumblebee|moth|airship|Peter Pan','Golden Gate Bridge|Big Banana|Big Pineapple|Tower Bridge|London Eye|Christ the Redeemer|Sphinx|Parthenon|Space Needle|Empire State Building|Buckingham Palace|CN Tower|Angkor Wat|Sagrada Familia|Petronas Towers','lamington|Tim Tam|cookie|milkshake|popsicle|macaron|fudge|marshmallow|chocolate cake|cheesecake|ice cream cone|fairy bread|cinnamon scroll|candy cane|caramel','axe|shovel|hand plane|chisel|toolbox|hard hat|wheelbarrow|paint roller|bucket|nuts and bolts|safety goggles|rake|broom|extension cord|workbench','caravan|camper van|billy tea|damper|campsite|stars|kettle|insect repellent|pocket knife|swimming hole|log|bush walk|hammock|first aid kit|thermos','sabre-tooth tiger|footprint|skeleton|asteroid|baby dinosaur|palaeontologist|museum|fern|swamp|giant dragonfly|megalodon|plesiosaur|iguanodon|dino bone|dinosaur teeth',
+'happy|sad|angry|worried|lonely|brave|hungry|grateful|cheeky|curious|joyful|shocked|calm|frustrated|determined','magpie|duck|chicken|crow|robin|parakeet|stork|heron|kiwi|cassowary|galah|vulture|woodpecker|puffin|rooster','a pain in the neck|all ears|barking up the wrong tree|cry over spilled milk|drive someone up the wall|go bananas|hold your horses|jump on the bandwagon|keep an eye on|let sleeping dogs lie|pull someone’s leg|sit on the fence|the last straw|throw in the towel|time flies','jump|swim|run|dance|sing|cry|laugh|hop|crawl|clap|wave|throw|catch|kick|giggle','Hey Diddle Diddle|Little Jack Horner|Pat-a-Cake|Ring a Ring o’ Roses|London Bridge|Rock-a-bye Baby|Georgie Porgie|Polly Put the Kettle On|Sing a Song of Sixpence|Old King Cole|Little Boy Blue|Simple Simon|The Grand Old Duke of York|Pop Goes the Weasel|Five Little Monkeys','hot dog|pad thai|lasagne|falafel|burrito|ramen|fried rice|spring rolls|pretzel|baklava|samosa|churros|pierogi|bruschetta|gelato','elf|dwarf|giant|genie|kraken|cyclops|bunyip|Hydra|leprechaun|gnome|imp|pixie|ogre|goblin|sphinx','Egyptian mummy|jester|Viking|steam train|horse and cart|Captain Cook|town crier|blacksmith|ancient Greek|suit of armour|moat|drawbridge|Stone Age|bow and arrow|scribe','atom|battery|circuit|water cycle|melting|freezing|sound wave|shadow|prism|beaker|lab coat|seed growing|rock layers|moon phases|magnifying glass','ocean|forest|valley|rainforest|coral reef|volcano|globe|map|compass rose|equator|bay|cliff|swamp|plains|hill','baby shower|Eid|Hanukkah|Thanksgiving|Mardi Gras|fireworks night|sleepover|picnic|carnival|parade|school fete|sports day|Book Week|NAIDOC Week|Harmony Day','radio|microscope|telescope|refrigerator|washing machine|car|rocket|battery|calculator|mobile phone|robot|drone|submarine|elevator|vacuum cleaner'],
+pop:[
+'Finding Dory|Inside Out|Bambi|Dumbo|Cinderella|Aladdin|Mulan|Tangled|Coco|Ratatouille|Wreck-It Ralph|Kung Fu Panda|Rio|Encanto|Zootopia','Bingo|Daffy Duck|Porky Pig|Road Runner|Mr Krabs|Squidward|Popeye|Pink Panther|Woody Woodpecker|Tom|Jerry|Fred Flintstone|Charlie Brown|Snoopy|Hello Kitty','Batgirl|Robin|Miles Morales|Black Widow|Falcon|Scarlet Witch|Doctor Strange|Shazam|Cyborg|Mr Incredible|Elastigirl|Dash|Violet|Frozone|Captain Underpants','Nemo|Mufasa|Nala|Timon|Rapunzel|Flynn Rider|Moana|Maui|Genie|Aladdin|Jasmine|Mater|Remy|WALL-E|Eve','Luigi|Donkey Kong|Yoshi|Bowser|Splatoon|Just Dance|Rocket League|Fall Guys|Plants vs Zombies|Candy Crush|Temple Run|Flappy Bird|The Sims|Lego Star Wars|Toca Boca','Gryffindor|Slytherin|Hufflepuff|Ravenclaw|Platform 9 3/4|owl|spell book|cauldron|invisibility cloak|Hogsmeade|butterbeer|Neville|Luna|Snape|Crookshanks','Elmo|Cookie Monster|Big Bird|Pingu|Numberblocks|Mr Squiggle|Giggle and Hoot|Ben and Holly|Care Bears|Bob the Builder|In the Night Garden|Mister Maker|Clifford|Curious George|Paddington','Miss Piggy|Toothless|Simba|Bambi|Stitch|Gromit|Shaun the Sheep|Free Willy|Lassie|Beethoven|Marley|Rex|Hamm|Puss in Boots|Mickey Mouse','Prancer|The Snowman|Fred Claus|Noelle|Miracle on 34th Street|The Muppet Christmas Carol|Santa Buddies|Home Alone 2|Jack Frost|Ernest Saves Christmas|The Star|Nativity|A Charlie Brown Christmas|Snow Day|Deck the Halls','Uno|Connect 4|Twister|Operation|Cluedo|Scrabble|Pictionary|Hungry Hippos|Mr Potato Head|Etch A Sketch|Beyblade|marbles|snap cards|Lego minifigure|kinetic sand','Aurora|Sofia the First|Princess Peach|Princess Fiona|Princess Zelda|Elena of Avalor|Odette|Giselle|Kida|Megara|Esmeralda|Princess Leia|Princess Bubblegum|Princess Daisy|Princess Poppy','Bert and Ernie|Wallace and Gromit|Pinky and the Brain|Asterix and Obelix|Calvin and Hobbes|Harry and Ron|Sulley and Mike|Marlin and Nemo|Pooh and Piglet|Bluey and Bingo|Kermit and Miss Piggy|Mickey and Donald|Ratchet and Clank|Fred and George|Peppa and George',
+'Spider-Man|The Avengers|Toy Story 4|Inside Out 2|Moana 2|The Super Mario Bros. Movie|Shrek 2|The Incredibles|Lilo & Stitch|Mary Poppins|Home Alone|Star Wars|Harry Potter|Mamma Mia|The Wizard of Oz','Hi-5|Mr Bean|Mythbusters|Bondi Vet|The Chase|Pokémon|Danger Mouse|Shaun the Sheep|Mr Men|Rugrats|Hey Arnold|The Backyardigans|SpongeBob|Odd Squad|Peppa Pig','Wendy|Toto|Scarecrow|Tin Man|Cowardly Lion|Po|Stuart Little|Mowgli|Baloo|Elliott|Dr Dolittle|Mr Banks|Bert|Oompa Loompa|Augustus Gloop','C-3PO|Darth Maul|Padmé|Anakin|Mace Windu|Lando|Boba Fett|Rey|Finn|Poe|Ahsoka|X-wing|TIE fighter|Tatooine|Mandalorian helmet','Adele|Shawn Mendes|Justin Bieber|Selena Gomez|Miley Cyrus|Sia|Rihanna|Shakira|Coldplay|Queen|ABBA|AC/DC|Guy Sebastian|Tones and I|The Wiggles','Blue Suede Shoes|Walking on Sunshine|Under the Sea|Hakuna Matata|Circle of Life|We Don’t Talk About Bruno|A Whole New World|You’ve Got a Friend in Me|Rain on Me|Sweet Dreams|Uptown Funk|Can’t Stop the Feeling|Gangnam Style|Let’s Go Fly a Kite|Chim Chim Cher-ee','Dr Facilier|Shere Khan|Mother Gothel|Evil Queen|Queen of Hearts|Sid|Randall|Lotso|Prince Hans|Yzma|Bellwether|Megamind|Mr Burns|Green Goblin|Lex Luthor','laptop|tablet|mobile phone|email|website|search engine|app|download|like button|smiley face|webcam|headphones|keyboard|mouse|charging cable','Mercedes star|Pepsi|Shell|Puma|Ferrari horse|Instagram|WhatsApp|Superman S|Minecraft creeper|Pizza Hut|KFC|Cadbury|Kit Kat|Toyota|Volkswagen','Zazu|Maximus|Pua|Gus|Jaq|Thumper|Flower|Iago|Cogsworth|Mrs Potts|Dug|Slinky Dog|Hamm|Rex|Tinker Bell','Pikachu|Charizard|Mew|Togepi|Onix|Gyarados|Dragonite|Vulpix|Ditto|Machop|Piplup|Rowlet|Lapras|Zubat|Pokédex','Neymar|Novak Djokovic|Roger Federer|Rafael Nadal|Simone Biles|Lewis Hamilton|Max Verstappen|Nathan Cleary|Erling Haaland|Ian Thorpe|Dylan Alcott|Layne Beachley|Pat Cummins|Steve Smith|Don Bradman',
+'Moana|Frozen|Cars|Up|Finding Nemo|Toy Story|The Incredibles|Tarzan|Hercules|Pocahontas|Lilo & Stitch|Bambi|Dumbo|Lady and the Tramp|Peter Pan','Dancing Queen|Don’t Stop Believin’|Eye of the Tiger|Living on a Prayer|Imagine|Hallelujah|Wannabe|Respect|Africa|September|Stand by Me|Wonderwall|Mr Brightside|Livin’ la Vida Loca|Macarena','SpongeBob SquarePants|Scooby-Doo|Pokémon|Dragon Ball|Power Rangers|Rugrats|Hey Arnold|Dexter’s Laboratory|The Powerpuff Girls|Ed Edd n Eddy|Ben 10|Johnny Test|Totally Spies|Sonic Boom|Transformers','salt and pepper|fish and chips|bread and butter|Simba and Nala|Tarzan and Jane|Rapunzel and Flynn|Ariel and Eric|Nick and Judy|Woody and Jessie|Ash and Pikachu|Shrek and Fiona|Elsa and Olaf|Moana and Maui|Mario and Peach|Link and Zelda','Rubik’s Cube|yo-yo|Pogs|Furby|bottle flip|hoverboard|pogo stick|friendship bracelets|trading cards|bubble tea|stickers|jelly shoes|spinning top|glow sticks|kendama','Andy’s room|Wonderland|Whoville|Oz|Zootopia|Duloc|Lilliput|Willy Wonka’s Factory|Candy Land|Mushroom Kingdom|Hyrule|Pallet Town|Camp Half-Blood|Jurassic Park|Sodor','Scooby-Doo|Shaggy|Fred|Daphne|Miss Marple|Dr Watson|Harriet the Spy|The Hardy Boys|The Famous Five|Detective Conan|Blue’s Clues|Chase from Paw Patrol|Basil of Baker Street|Agent Oso|Penny','waltz|salsa|tap dance|Irish dance|haka|bunny hop|Hokey Pokey|Chicken Dance|Cha Cha Slide|Time Warp|square dance|belly dance|Bollywood|ballroom|flamenco','Gladiators|Hole in the Wall|Pointless|Blockbusters|The Price Is Right|Tipping Point|Mastermind|Press Your Luck|Cash Cab|Pass the Parcel|Musical Chairs|Charades|Trivia Night|Quiz Whiz|Bingo','High School Musical|Cinderella|Shrek the Musical|Bugsy Malone|Charlie and the Chocolate Factory|Seussical|The Wizard of Oz|Fiddler on the Roof|The Little Mermaid|Tarzan|Legally Blonde|Elf the Musical|Singin’ in the Rain|Hello Dolly|Mulan','glass slipper|lightsaber|sorting hat|Golden Snitch|Elder Wand|invisibility cloak|Captain America’s shield|Iron Man suit|pirate treasure map|Jack Sparrow’s compass|Mario’s mushroom|Master Sword|magic beans|enchanted rose|Pinocchio’s nose','Cheems|Lolcats|Trollface|This Is Fine dog|Mocking SpongeBob|Spider-Man pointing|Woman yelling at cat|Roll Safe|Shiba Inu|Capybara|Moo Deng|Gummy Bear song|funny cat video|duck face|Dancing Baby']
+};
+for(const k of ['classic','pop'])DATA[k]=DATA[k].map((c,i)=>[c[0],c[1],c[2],c[3].concat(EXTRA2[k][i].split('|'))]);
+const NAMES={E:"EASY",T:"TRICKY",A:"ALMOST IMPOSSIBLE"};
+const COL={E:"var(--E)",T:"var(--T)",A:"var(--A)"};
+let deckKey="all",lvl="all",mode="one",ch=false,chDur=60,chOpt=30,sound=true,queue=[],qi=-1,cur=null,state="idle",elapsed=0,t0=0,cdStart=0,lastIdx=-1,lastCd=0,timer=null,actx=null;
+let teams=[0,0,0,0].map((_,i)=>({n:"Team "+(i+1),s:0}));
+const $=s=>document.querySelector(s);
+function beep(f,d){if(!sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.15,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+function pool(){let p=[];for(const k of ["classic","pop"]){if(deckKey!=="all"&&deckKey!==k)continue;for(const c of DATA[k])if(lvl==="all"||c[0]===lvl)p.push({d:k,l:c[0],t:c[1],it:c[2].split("|"),ex:c[3]})}return p}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function rebuild(){queue=shuffle(pool());qi=-1}
+function stop(){clearInterval(timer);timer=null}
+function next(){stop();if(qi+1>=queue.length)rebuild();cur=queue[++qi];cur.all=shuffle([...new Set(cur.it.concat(cur.ex||[]))]);state="idle";elapsed=0;lastIdx=-1;render()}
+function start(){
+ if(state==="idle"||state==="done"){if(state==="done"){elapsed=0;lastIdx=-1}state="count";cdStart=performance.now();lastCd=0;stop();timer=setInterval(tick,100);render()}
+ else if(state==="run"){state="pause";stop();render()}
+ else if(state==="pause"){state="run";t0=performance.now()-elapsed*1000;timer=setInterval(tick,100);render()}
+}
+function restart(){stop();state="idle";elapsed=0;lastIdx=-1;render()}
+function tick(){
+ const now=performance.now();
+ if(state==="count"){const r=3-(now-cdStart)/1000;const c=Math.ceil(r);if(r<=0){state="run";t0=now;elapsed=0;render();return}
+  if(c!==lastCd){lastCd=c;beep(520,.15);const e=$("#cd");if(e)e.textContent=c}return}
+ if(state==="run"){elapsed=(now-t0)/1000;
+  if(elapsed>=dur()){stop();state="done";beep(330,.8);render();return}
+  const i=ch?0:Math.min(9,Math.floor(elapsed/6));
+  if(i!==lastIdx){lastIdx=i;beep(i===0?880:660,.18);render()}
+  upd()}
+}
+function upd(){
+ const e=Math.max(0,dur()-elapsed);const c=$("#clk");if(c)c.textContent=Math.ceil(e)+"s";
+ const f=ch?elapsed/dur()*100:(elapsed%6)/6*100;const ib=$("#ib i");if(ib)ib.style.width=f+"%";
+ document.querySelectorAll("#segs b i").forEach((x,k)=>{const i=Math.floor(elapsed/6);x.style.width=(k<i?100:k===i?f:0)+"%"});
+}
+function items(hl){return "<ol>"+cur.it.map((t,k)=>`<li class="${hl&&k===lastIdx?"cur":hl&&k<lastIdx?"past":""}"><b>${k+1}</b>${t}</li>`).join("")+"</ol>"}
+function render(){
+ if(!cur){next();return}
+ const c=COL[cur.l];
+ $("#hd").style.background=c;
+ $("#hd").innerHTML=`<small>${cur.d==="pop"?"POP CULTURE · ":""}${NAMES[cur.l]}</small><h2>${cur.t}</h2>`;
+ const segs=`<div class="segs" id="segs">${"<b><i style='background:"+c+"'></i></b>".repeat(10)}</div>`;
+ let h="";if(ch){h=chHtml(c)}else
+ if(state==="idle")h=`<div class="big">Ready?</div><div class="sub">10 items · 6 seconds each · drawers draw, guessers look away</div>`+(mode==="full"?items(false):"");
+ else if(state==="count")h=`<div class="sub">Pencils up!</div><div class="big" id="cd">3</div>`;
+ else if(state==="done")h=`<div class="big">Pens down!</div><div class="sub">Guessers, turn around and guess!</div>`;
+ else{
+  h=`<div class="clock" id="clk">${Math.ceil(dur()-elapsed)}s</div>`;
+  if(mode==="one")h+=`<div class="num">Item ${lastIdx+1} of 10</div><div class="item">${cur.it[lastIdx]}</div>`;
+  else h+=items(true);
+  h+=`<div class="ib" id="ib"><i style="background:${c}"></i></div>`+segs;
+  if(state==="pause")h+=`<div class="sub">Paused</div>`;
+ }
+ $("#body").innerHTML=h;
+ const lab={idle:"Start",count:"Get ready…",run:"Pause",pause:"Resume",done:"Play again"}[state];
+ $("#ctl").innerHTML=`<button class="btn pri" id="bS" ${state==="count"?"disabled":""}>${lab}</button><button class="btn" id="bR">Restart</button><button class="btn" id="bN">Next card ›</button>`;
+ $("#bS").onclick=start;$("#bR").onclick=restart;$("#bN").onclick=next;
+ if(state==="run")upd();
+}
+function chips(){
+ const mk=(id,arr,get,set,lc)=>{$(id).innerHTML=arr.map(([k,t])=>`<button class="chip ${get()===k?"on":""}" ${lc?`data-l="${k}"`:""} data-k="${k}">${t}</button>`).join("");$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{set(b.dataset.k);chips()})};
+ mk("#gDeck",[["all","Both decks"],["classic","Classic"],["pop","Pop culture"]],()=>deckKey,v=>{deckKey=v;rebuild();next()});
+ mk("#gLvl",[["all","All levels"],["E","Easy"],["T","Tricky"],["A","Almost impossible"]],()=>lvl,v=>{lvl=v;rebuild();next()},true);
+ $("#gOpt").innerHTML=`<button class="chip ${ch?"on":""}" id="oC">${ch?"Choose & draw":"Timed: 10 items"}</button>${ch?`<button class="chip" id="oD">⏱ ${chDur}s</button><button class="chip" id="oN">${chOpt} options</button>`:`<button class="chip" id="oM">${mode==="one"?"One item at a time":"Show whole card"}</button>`}<button class="chip" id="oS">${sound?"🔔 Sound on":"🔕 Sound off"}</button><button class="chip" id="oT">Scores</button><button class="chip" id="oH">How to play</button>`;
+ if($("#oM"))$("#oM").onclick=()=>{mode=mode==="one"?"full":"one";chips();render()};
+ $("#oC").onclick=()=>{ch=!ch;stop();state="idle";elapsed=0;lastIdx=-1;chips();render()};
+ if($("#oD"))$("#oD").onclick=()=>{if(state==="idle"||state==="done"){chDur=chDur>=120?30:chDur+30;chips();render()}};
+ if($("#oN"))$("#oN").onclick=()=>{chOpt=({10:15,15:20,20:30,30:10})[chOpt];chips();render()};
+ $("#oS").onclick=()=>{sound=!sound;chips()};
+ $("#oT").onclick=()=>$("#teams").classList.toggle("hidden");
+ $("#oH").onclick=openHelp;
+}
+function renderTeams(){
+ $("#tg").innerHTML=teams.map((t,i)=>`<div class="t"><input value="${t.n.replace(/"/g,"&quot;")}" data-i="${i}" aria-label="Team name"><button data-d="-1" data-i="${i}">−</button><span class="sc" id="s${i}">${t.s}</span><button data-d="1" data-i="${i}">+</button></div>`).join("");
+ $("#tg").querySelectorAll("input").forEach(x=>x.oninput=()=>{teams[x.dataset.i].n=x.value});
+ $("#tg").querySelectorAll("button").forEach(b=>b.onclick=()=>{const t=teams[b.dataset.i];t.s=Math.max(0,t.s+Number(b.dataset.d));$("#s"+b.dataset.i).textContent=t.s});
+}
+$("#tAdd").onclick=()=>{if(teams.length<10){teams.push({n:"Team "+(teams.length+1),s:0});renderTeams()}};
+$("#tDel").onclick=()=>{if(teams.length>2){teams.pop();renderTeams()}};
+$("#tReset").onclick=()=>{teams.forEach(t=>t.s=0);renderTeams()};
+document.addEventListener("keydown",e=>{
+ if(!$("#help").classList.contains("hidden")){if(["escape","enter"," "].includes(e.key.toLowerCase())){e.preventDefault();closeHelp()}return}
+ if(e.target.tagName==="INPUT"||e.metaKey||e.ctrlKey)return;
+ const k=e.key.toLowerCase();
+ if(k===" "){e.preventDefault();if(state!=="count")start()}
+ else if(k==="n"||k==="arrowright")next();
+ else if(k==="r")restart();
+ else if(k==="s")$("#teams").classList.toggle("hidden");
+});
+function dur(){return ch?chDur:60}
+function optList(){return "<ol class='opts' style='--c:"+COL[cur.l]+";font-size:"+(chOpt>20?"clamp(.95rem,1.9vw,1.4rem)":"clamp(1.1rem,2.6vw,1.9rem)")+"'>"+cur.all.slice(0,chOpt).map((t,k)=>`<li><b>${k+1}</b>${t}</li>`).join("")+"</ol>"}
+function chHtml(c){
+ if(state==="idle")return `<div class="big">Ready?</div><div class="sub">Pick ONE option in secret and draw it. Your partner will guess which one!</div>`+optList();
+ if(state==="count")return `<div class="sub">Choose one in your head…</div><div class="big" id="cd">3</div>`;
+ if(state==="done")return `<div class="big">Pens down!</div><div class="sub">Partners, guess what it is!</div>`;
+ return `<div class="clock" id="clk">${Math.ceil(dur()-elapsed)}s</div><div class="ib" id="ib"><i style="background:${c}"></i></div>`+optList()+(state==="pause"?`<div class="sub">Paused</div>`:"");
+}
+function openHelp(){if(state=="run"){start()}$("#help").classList.remove("hidden");$("#helpGo").focus()}
+function closeHelp(){$("#help").classList.add("hidden")}
+$("#helpGo").onclick=closeHelp;
+rebuild();chips();renderTeams();next();
+</script>
+</body>
+</html>
