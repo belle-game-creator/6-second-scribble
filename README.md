@@ -1,19 +1,19 @@
-# ✏️ Class Games
+# ✏️ Six-Second Scribble and Class Games
 
 Drawing, bingo, mystery picture and quiz games for the classroom. Show them on the board, or print the cards and play at tables.
 
 ## ▶️ Play now
 
-**[Open the games website](https://belle-game-creator.github.io/class-games/)**
+**[Open the games website](https://belle-game-creator.github.io/6-second-scribble/)**
 
-`https://belle-game-creator.github.io/class-games/`
+`https://belle-game-creator.github.io/6-second-scribble/`
 
 No sign-in and nothing to install. It works in any web browser.
 
 Direct links:
 
-- [Six-Second Scribble](https://belle-game-creator.github.io/class-games/scribble.html)
-- [Bingo, Mystery Picture and Quick Quiz](https://belle-game-creator.github.io/class-games/games.html)
+- [Six-Second Scribble](https://belle-game-creator.github.io/6-second-scribble/scribble.html)
+- [Bingo, Mystery Picture and Quick Quiz](https://belle-game-creator.github.io/6-second-scribble/games.html)
 
 ## 🎮 The games
 
